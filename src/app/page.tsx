@@ -1,66 +1,122 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from "react";
+import { useTodoStore } from "@/app/store/todoStore";
 
 export default function Home() {
+  const { todos, addTodo, deleteTodo, toggleTodo, updateTodo } =
+    useTodoStore();
+
+  const [title, setTitle] = useState("");
+  const [desc, setDesc] = useState("");
+
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDesc, setEditDesc] = useState("");
+
+  const handleAdd = () => {
+    if (!title.trim()) return;
+    addTodo(title, desc);
+    setTitle("");
+    setDesc("");
+  };
+
+  const handleUpdate = (id: string) => {
+    updateTodo(id, editTitle, editDesc);
+    setEditId(null);
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="min-h-screen bg-black text-white flex flex-col items-center py-10 px-4">
+      <div className="bg-zinc-900 p-6 rounded-2xl shadow-lg w-full max-w-md space-y-3">
+        <input
+          className="w-full p-3 rounded-lg bg-black border border-zinc-700 focus:outline-none focus:border-blue-500"
+          placeholder="Enter title..."
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <input
+          className="w-full p-3 rounded-lg bg-black border border-zinc-700 focus:outline-none focus:border-blue-500"
+          placeholder="Enter description..."
+          value={desc}
+          onChange={(e) => setDesc(e.target.value)}
+        />
+
+        <button
+          onClick={handleAdd}
+          className="w-full bg-blue-600 hover:bg-blue-700 transition p-3 rounded-lg font-semibold"
+        >
+          Add
+        </button>
+      </div>
+
+      <div className="mt-8 w-full max-w-md space-y-4">
+        {todos.map((todo) => (
+          <div
+            key={todo.id}
+            className="bg-zinc-900 p-5 rounded-2xl  shadow-md border border-zinc-800"
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            {editId === todo.id ? (
+              <>
+                <input
+                  className="w-full mb-2 p-2 rounded bg-black border border-zinc-700"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                />
+                <input
+                  className="w-full mb-3 p-2 rounded bg-black border border-zinc-700"
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                />
+                <button
+                  onClick={() => handleUpdate(todo.id)}
+                  className="bg-green-600 px-4 py-2 rounded-lg"
+                >
+                  Save
+                </button>
+              </>
+            ) : (
+              <>
+                <div
+                  onClick={() => toggleTodo(todo.id)}
+                  className="cursor-pointer text-center"
+                >
+                  <h2
+                    className={`text-lg font-semibold ${
+                      todo.completed ? "line-through text-gray-500" : ""
+                    }`}
+                  >
+                    {todo.title}
+                  </h2>
+
+                  <p className="text-sm text-gray-400">{todo.description}</p>
+                </div>
+
+                <div className="flex gap-3 mt-4">
+                  <button
+                    onClick={() => {
+                      setEditId(todo.id);
+                      setEditTitle(todo.title);
+                      setEditDesc(todo.description);
+                    }}
+                    className="flex-1 bg-purple-600 hover:bg-purple-700 transition py-2 rounded-lg font-medium"
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    onClick={() => deleteTodo(todo.id)}
+                    className="flex-1 bg-red-600 hover:bg-red-700 transition py-2 rounded-lg font-medium"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
